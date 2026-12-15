@@ -1,0 +1,13 @@
+# Copier ce fichier en config.toml puis adapter les valeurs.
+
+[server]
+host = "127.0.0.1"
+port = 8080
+
+[weather]
+city = "Paris"
+api_key = ""
+
+[refresh]
+sensors_seconds = 2
+weather_minutes = 10
