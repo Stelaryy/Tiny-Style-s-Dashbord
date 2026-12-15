@@ -1,8 +1,38 @@
 """Point d'entrée de Tiny-Style's Dashboard."""
+import threading
+import time
+import webbrowser
+
+import uvicorn
+
+from backend.config import load_config
+from backend.server import create_app
 
 
 def main() -> None:
-    print("Tiny-Style's Dashboard")
+    config = load_config()
+    host, port = config["server"]["host"], config["server"]["port"]
+    url = f"http://{host}:{port}"
+
+    server = uvicorn.Server(
+        uvicorn.Config(create_app(config), host=host, port=port, log_level="warning")
+    )
+    thread = threading.Thread(target=server.run, daemon=True)
+    thread.start()
+    while not server.started:
+        time.sleep(0.05)
+
+    try:
+        import webview
+
+        webview.create_window("Tiny-Style's Dashboard", url, width=1100, height=700)
+        webview.start()
+    except ImportError:
+        # Sans pywebview, on ouvre le navigateur et on garde le serveur actif.
+        webbrowser.open(url)
+        thread.join()
+
+    server.should_exit = True
 
 
 if __name__ == "__main__":

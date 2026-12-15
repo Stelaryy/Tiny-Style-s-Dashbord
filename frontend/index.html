@@ -7,7 +7,44 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main id="dashboard"></main>
+  <main id="dashboard">
+    <section class="card" id="clock">
+      <div class="big" id="time">--:--:--</div>
+      <div class="muted" id="date"></div>
+    </section>
+
+    <section class="card" id="weather">
+      <h2>Météo</h2>
+      <div id="weather-body" class="muted">Chargement…</div>
+    </section>
+
+    <section class="card" id="cpu-ram">
+      <h2>CPU / RAM</h2>
+      <div class="metric"><span>CPU</span><b id="cpu-val">--</b></div>
+      <canvas id="cpu-chart" width="300" height="80"></canvas>
+      <div class="metric"><span>RAM</span><b id="ram-val">--</b></div>
+      <div class="bar"><div id="ram-bar"></div></div>
+    </section>
+
+    <section class="card" id="sensors-card">
+      <h2>Capteurs</h2>
+      <div class="metric"><span>Température CPU</span><b id="cpu-temp">--</b></div>
+      <div class="metric"><span>Température GPU</span><b id="gpu-temp">--</b></div>
+      <div id="fans"></div>
+      <div class="muted" id="sensors-note"></div>
+    </section>
+
+    <section class="card" id="storage">
+      <h2>Stockage</h2>
+      <div id="disks"></div>
+    </section>
+
+    <section class="card" id="battery-card" hidden>
+      <h2>Batterie</h2>
+      <div class="metric"><span id="battery-state"></span><b id="battery-val">--</b></div>
+      <div class="bar"><div id="battery-bar"></div></div>
+    </section>
+  </main>
   <script src="app.js"></script>
 </body>
 </html>

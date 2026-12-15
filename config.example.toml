@@ -6,8 +6,7 @@ port = 8080
 
 [weather]
 city = "Paris"
-api_key = ""
+cache_minutes = 10
 
 [refresh]
-sensors_seconds = 2
-weather_minutes = 10
+system_seconds = 1

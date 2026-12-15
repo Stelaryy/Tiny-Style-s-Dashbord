@@ -62,27 +62,27 @@ historique long terme des mesures, alertes par notification.
 
 | ID | Fonctionnalité | Priorité | Statut |
 |---|---|---|---|
-| F01 | Heure et date (locale, mise à jour chaque seconde) | Haute | 🔄 |
-| F02 | Météo actuelle (température, ressenti, vent, icône) | Haute | 🔄 |
+| F01 | Heure et date (locale, mise à jour chaque seconde) | Haute | ✅ |
+| F02 | Météo actuelle (température, ressenti, vent, icône) | Haute | ✅ |
 | F03 | Musique : titre, artiste, contrôles lecture/pause | Moyenne | ⬜ |
 
 ### 6.2 Informations machine
 
 | ID | Fonctionnalité | Priorité | Statut |
 |---|---|---|---|
-| F04 | Charge CPU et RAM, avec graphique en direct | Haute | 🔄 |
-| F05 | Stockage : espace utilisé/libre par disque | Haute | 🔄 |
-| F06 | Batterie du portable | Basse | 🔄 |
-| F07 | Température CPU | Haute | ⬜ |
-| F08 | Température GPU | Haute | ⬜ |
-| F09 | Vitesse des ventilateurs | Moyenne | ⬜ |
+| F04 | Charge CPU et RAM, avec graphique en direct | Haute | ✅ |
+| F05 | Stockage : espace utilisé/libre par disque | Haute | ✅ |
+| F06 | Batterie du portable | Basse | ✅ |
+| F07 | Température CPU | Haute | 🔄 |
+| F08 | Température GPU | Haute | 🔄 |
+| F09 | Vitesse des ventilateurs | Moyenne | 🔄 |
 
 ### 6.3 Application et réseau
 
 | ID | Fonctionnalité | Priorité | Statut |
 |---|---|---|---|
 | F10 | Lancement comme application (`.exe`) | Haute | ⬜ |
-| F11 | Thème personnalisable (variables CSS) | Moyenne | 🔄 |
+| F11 | Thème personnalisable (variables CSS) | Moyenne | ✅ |
 | F12 | Affichage des infos du 2e PC (réseau local) | Haute | ⏸ v2.0 |
 | F13 | Sécurité : token partagé, écoute limitée au réseau local | Haute | ⏸ v2.0 |
 | F14 | Découverte automatique des PC (zeroconf) | Basse | ⏸ v2.0 |
@@ -104,8 +104,8 @@ historique long terme des mesures, alertes par notification.
 
 | Jalon | Contenu | Statut |
 |---|---|---|
-| **v0.1 — Prototype de base** | Agent FastAPI, heure, météo, CPU/RAM, stockage, thème CSS, lanceur | 🔄 code écrit, à tester sur le portable |
-| **v0.2 — Capteurs** | Températures CPU/GPU, ventilateurs (sur le PC disponible) | ⬜ |
+| **v0.1 — Prototype de base** | Agent FastAPI, heure, météo, CPU/RAM, stockage, thème CSS, lanceur | ✅ validé sur le portable |
+| **v0.2 — Capteurs** | Températures CPU/GPU, ventilateurs (sur le PC disponible) | 🔄 code écrit, à tester en administrateur |
 | **v0.3 — Musique** | Widget lecteur via l'API média Windows | ⬜ |
 | **v0.4 — Application** | `.exe` fonctionnel (droits admin, DLL embarquée) | ⬜ |
 | **v1.0 — Un PC, finitions** | Identité visuelle finale, stabilité, documentation | ⬜ |
@@ -117,6 +117,8 @@ historique long terme des mesures, alertes par notification.
 |---|---|---|
 | 15/12/2026 | Choix de la stack, prototype v0.1 écrit, squelette du dépôt, ce cahier des charges | Tester le prototype sur le portable |
 | 15/12/2026 | Périmètre recentré sur un seul PC ; lien entre deux PC reporté en v2.0 | Valider v0.1 puis v0.2 (capteurs) |
+| 15/12/2026 | v0.1 validée : la fenêtre s'ouvre avec les données | Démarrer v0.2 (températures CPU/GPU, ventilateurs) |
+| 15/12/2026 | v0.2 écrite : capteurs via LibreHardwareMonitor (pythonnet), carte « Capteurs » | Tester en administrateur sur le portable |
 
 ## 10. Risques
 
