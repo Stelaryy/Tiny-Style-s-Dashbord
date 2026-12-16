@@ -81,7 +81,7 @@ historique long terme des mesures, alertes par notification.
 
 | ID | Fonctionnalité | Priorité | Statut |
 |---|---|---|---|
-| F10 | Lancement comme application (`.exe`) | Haute | ⬜ |
+| F10 | Lancement comme application (`.exe`) | Haute | ✅ |
 | F11 | Thème personnalisable (variables CSS) | Moyenne | ✅ |
 | F12 | Affichage des infos du 2e PC (réseau local) | Haute | ⏸ v2.0 |
 | F13 | Sécurité : token partagé, écoute limitée au réseau local | Haute | ⏸ v2.0 |
@@ -107,7 +107,7 @@ historique long terme des mesures, alertes par notification.
 | **v0.1 — Prototype de base** | Agent FastAPI, heure, météo, CPU/RAM, stockage, thème CSS, lanceur | ✅ validé sur le portable |
 | **v0.2 — Capteurs** | Températures CPU/GPU, ventilateurs (sur le PC disponible) | ✅ validé en administrateur (pilote PawnIO requis) |
 | **v0.3 — Musique** | Widget lecteur via l'API média Windows | ✅ validé |
-| **v0.4 — Application** | `.exe` fonctionnel (droits admin, DLL embarquée) | ⬜ |
+| **v0.4 — Application** | `.exe` fonctionnel (droits admin, DLL embarquée) | ✅ validé (admin OK) |
 | **v1.0 — Un PC, finitions** | Identité visuelle finale, stabilité, documentation | ⬜ |
 | **v2.0 — Deux PC** (version de développement, quand le 2e PC sera là) | Lien réseau entre fixe et portable, token, pare-feu | ⏸ |
 
@@ -122,6 +122,8 @@ historique long terme des mesures, alertes par notification.
 | 16/12/2026 | v0.2 validée : températures affichées en mode administrateur (PawnIO installé) | Démarrer v0.3 (musique) |
 | 16/12/2026 | v0.3 écrite : widget musique (titre, artiste, pochette, précédent/pause/suivant) | Tester dans la fenêtre |
 | 16/12/2026 | v0.3 validée : carte musique affichée, boutons précédent/pause/suivant fonctionnels | Démarrer v0.4 (`.exe`) |
+| 16/12/2026 | v0.4 : `scripts/build.bat` génère `dist/TinyStylesDashboard.exe` (admin, frontend et DLL embarqués) | Tester le .exe (capteurs, musique, antivirus) |
+| 16/12/2026 | v0.4 validée : le .exe se lance sans erreur, droits administrateur OK (correctif logs uvicorn en mode `--windowed`) | Démarrer v1.0 (identité visuelle, stabilité, documentation) |
 
 ## 10. Risques
 

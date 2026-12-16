@@ -14,8 +14,9 @@ def main() -> None:
     host, port = config["server"]["host"], config["server"]["port"]
     url = f"http://{host}:{port}"
 
+    # log_config=None : en .exe --windowed, stdout/stderr valent None et le logging uvicorn plante.
     server = uvicorn.Server(
-        uvicorn.Config(create_app(config), host=host, port=port, log_level="warning")
+        uvicorn.Config(create_app(config), host=host, port=port, log_config=None)
     )
     thread = threading.Thread(target=server.run, daemon=True)
     thread.start()
