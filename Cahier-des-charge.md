@@ -64,7 +64,7 @@ historique long terme des mesures, alertes par notification.
 |---|---|---|---|
 | F01 | Heure et date (locale, mise à jour chaque seconde) | Haute | ✅ |
 | F02 | Météo actuelle (température, ressenti, vent, icône) | Haute | ✅ |
-| F03 | Musique : titre, artiste, contrôles lecture/pause | Moyenne | ⬜ |
+| F03 | Musique : titre, artiste, contrôles lecture/pause | Moyenne | ✅ |
 
 ### 6.2 Informations machine
 
@@ -73,9 +73,9 @@ historique long terme des mesures, alertes par notification.
 | F04 | Charge CPU et RAM, avec graphique en direct | Haute | ✅ |
 | F05 | Stockage : espace utilisé/libre par disque | Haute | ✅ |
 | F06 | Batterie du portable | Basse | ✅ |
-| F07 | Température CPU | Haute | 🔄 |
-| F08 | Température GPU | Haute | 🔄 |
-| F09 | Vitesse des ventilateurs | Moyenne | 🔄 |
+| F07 | Température CPU | Haute | ✅ |
+| F08 | Température GPU | Haute | ✅ |
+| F09 | Vitesse des ventilateurs | Moyenne | ✅ |
 
 ### 6.3 Application et réseau
 
@@ -105,8 +105,8 @@ historique long terme des mesures, alertes par notification.
 | Jalon | Contenu | Statut |
 |---|---|---|
 | **v0.1 — Prototype de base** | Agent FastAPI, heure, météo, CPU/RAM, stockage, thème CSS, lanceur | ✅ validé sur le portable |
-| **v0.2 — Capteurs** | Températures CPU/GPU, ventilateurs (sur le PC disponible) | 🔄 code écrit, à tester en administrateur |
-| **v0.3 — Musique** | Widget lecteur via l'API média Windows | ⬜ |
+| **v0.2 — Capteurs** | Températures CPU/GPU, ventilateurs (sur le PC disponible) | ✅ validé en administrateur (pilote PawnIO requis) |
+| **v0.3 — Musique** | Widget lecteur via l'API média Windows | ✅ validé |
 | **v0.4 — Application** | `.exe` fonctionnel (droits admin, DLL embarquée) | ⬜ |
 | **v1.0 — Un PC, finitions** | Identité visuelle finale, stabilité, documentation | ⬜ |
 | **v2.0 — Deux PC** (version de développement, quand le 2e PC sera là) | Lien réseau entre fixe et portable, token, pare-feu | ⏸ |
@@ -119,6 +119,9 @@ historique long terme des mesures, alertes par notification.
 | 15/12/2026 | Périmètre recentré sur un seul PC ; lien entre deux PC reporté en v2.0 | Valider v0.1 puis v0.2 (capteurs) |
 | 15/12/2026 | v0.1 validée : la fenêtre s'ouvre avec les données | Démarrer v0.2 (températures CPU/GPU, ventilateurs) |
 | 15/12/2026 | v0.2 écrite : capteurs via LibreHardwareMonitor (pythonnet), carte « Capteurs » | Tester en administrateur sur le portable |
+| 16/12/2026 | v0.2 validée : températures affichées en mode administrateur (PawnIO installé) | Démarrer v0.3 (musique) |
+| 16/12/2026 | v0.3 écrite : widget musique (titre, artiste, pochette, précédent/pause/suivant) | Tester dans la fenêtre |
+| 16/12/2026 | v0.3 validée : carte musique affichée, boutons précédent/pause/suivant fonctionnels | Démarrer v0.4 (`.exe`) |
 
 ## 10. Risques
 

@@ -1,10 +1,10 @@
 import asyncio
 
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, HTTPException, Response, WebSocket, WebSocketDisconnect
 from fastapi.concurrency import run_in_threadpool
 from fastapi.staticfiles import StaticFiles
 
-from . import system
+from . import media, system
 from .config import ROOT, load_config
 from .weather import WeatherService
 
@@ -23,12 +23,32 @@ def create_app(config: dict | None = None) -> FastAPI:
     def get_weather():
         return weather.current()
 
+    @app.get("/api/media")
+    async def get_media():
+        return await media.current()
+
+    @app.get("/api/media/cover")
+    async def get_cover():
+        result = await media.cover()
+        if result is None:
+            raise HTTPException(404)
+        data, content_type = result
+        return Response(data, media_type=content_type, headers={"Cache-Control": "no-store"})
+
+    @app.post("/api/media/{action}")
+    async def control_media(action: str):
+        if action not in ("play_pause", "next", "previous"):
+            raise HTTPException(404)
+        return {"ok": await media.control(action)}
+
     @app.websocket("/ws")
     async def ws_system(ws: WebSocket):
         await ws.accept()
         try:
             while True:
-                await ws.send_json(await run_in_threadpool(system.snapshot))
+                snapshot = await run_in_threadpool(system.snapshot)
+                snapshot["media"] = await media.current()
+                await ws.send_json(snapshot)
                 await asyncio.sleep(interval)
         except WebSocketDisconnect:
             pass

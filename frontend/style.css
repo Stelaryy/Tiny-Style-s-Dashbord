@@ -71,3 +71,21 @@ h2 {
 canvas { width: 100%; height: 80px; }
 
 .weather-main { font-size: 2.2rem; }
+
+.media { display: flex; gap: 12px; align-items: center; }
+.media img { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; }
+.media-info { display: flex; flex-direction: column; min-width: 0; }
+.media-info b, .media-info span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.controls { display: flex; justify-content: center; gap: 12px; margin-top: 14px; }
+.controls button {
+  background: #2a2e3d;
+  color: var(--text);
+  border: 0;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.controls button:hover { background: var(--accent); }

@@ -66,7 +66,35 @@ function renderSensors(sn) {
     : "Capteurs indisponibles (administrateur + pilote PawnIO requis)";
 }
 
+let lastTrack = null;
+
+function renderMedia(m) {
+  const cover = $("cover");
+  if (!m?.available) {
+    $("media-title").textContent = "Aucune lecture";
+    $("media-artist").textContent = "";
+    $("play-btn").textContent = "▶";
+    cover.hidden = true;
+    lastTrack = null;
+    return;
+  }
+  $("media-title").textContent = m.title || "Titre inconnu";
+  $("media-artist").textContent = m.artist || "";
+  $("play-btn").textContent = m.playing ? "⏸" : "▶";
+  const track = `${m.title}|${m.artist}`;
+  if (track !== lastTrack) {
+    lastTrack = track;
+    cover.hidden = !m.has_cover;
+    if (m.has_cover) cover.src = `/api/media/cover?t=${Date.now()}`;
+  }
+}
+
+document.querySelectorAll(".controls button").forEach((btn) =>
+  btn.addEventListener("click", () => fetch(`/api/media/${btn.dataset.action}`, { method: "POST" }))
+);
+
 function render(s) {
+  renderMedia(s.media);
   const cpu = s.cpu?.percent;
   $("cpu-val").textContent = fmtPct(cpu);
   if (cpu != null) {
