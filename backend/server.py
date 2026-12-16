@@ -1,10 +1,10 @@
 import asyncio
 
-from fastapi import FastAPI, HTTPException, Response, WebSocket, WebSocketDisconnect
+from fastapi import Body, FastAPI, HTTPException, Response, WebSocket, WebSocketDisconnect
 from fastapi.concurrency import run_in_threadpool
 from fastapi.staticfiles import StaticFiles
 
-from . import media, system
+from . import media, prefs, system
 from .config import ROOT, load_config
 from .weather import WeatherService
 
@@ -22,6 +22,18 @@ def create_app(config: dict | None = None) -> FastAPI:
     @app.get("/api/weather")
     def get_weather():
         return weather.current()
+
+    @app.get("/api/prefs")
+    def get_prefs():
+        return prefs.load()
+
+    @app.put("/api/prefs")
+    def put_prefs(data: dict = Body(...)):
+        try:
+            prefs.save(data)
+        except ValueError as exc:
+            raise HTTPException(413, str(exc))
+        return {"ok": True}
 
     @app.get("/api/media")
     async def get_media():

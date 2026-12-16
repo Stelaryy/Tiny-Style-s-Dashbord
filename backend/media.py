@@ -31,6 +31,7 @@ async def current() -> dict:
             "available": True,
             "title": props.title,
             "artist": props.artist,
+            "album": props.album_title,
             "playing": playing,
             "has_cover": props.thumbnail is not None,
         }

@@ -60,11 +60,15 @@ class WeatherService:
                     params={
                         "latitude": place["latitude"],
                         "longitude": place["longitude"],
-                        "current": "temperature_2m,apparent_temperature,wind_speed_10m,weather_code",
+                        "current": "temperature_2m,apparent_temperature,wind_speed_10m,weather_code,relative_humidity_2m,precipitation",
+                        "daily": "weather_code,temperature_2m_max,temperature_2m_min",
+                        "forecast_days": 5,
+                        "timezone": "auto",
                     },
                 )
                 r.raise_for_status()
-                cur = r.json()["current"]
+                data = r.json()
+                cur, daily = data["current"], data["daily"]
         except (httpx.HTTPError, ValueError, KeyError):
             # En cas d'échec réseau, on ressert la dernière valeur connue ou null.
             return self._cache or {"city": self.city, "available": False}
@@ -77,6 +81,17 @@ class WeatherService:
             "wind": cur["wind_speed_10m"],
             "label": label,
             "icon": icon,
+            "humidity": cur["relative_humidity_2m"],
+            "precipitation": cur["precipitation"],
+            "daily": [
+                {"date": d, "max": mx, "min": mn, "icon": WMO.get(c, ("", "❔"))[1]}
+                for d, mx, mn, c in zip(
+                    daily["time"],
+                    daily["temperature_2m_max"],
+                    daily["temperature_2m_min"],
+                    daily["weather_code"],
+                )
+            ],
         }
         self._cached_at = time.time()
         return self._cache

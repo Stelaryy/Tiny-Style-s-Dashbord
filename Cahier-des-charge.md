@@ -86,6 +86,9 @@ historique long terme des mesures, alertes par notification.
 | F12 | Affichage des infos du 2e PC (réseau local) | Haute | ⏸ v2.0 |
 | F13 | Sécurité : token partagé, écoute limitée au réseau local | Haute | ⏸ v2.0 |
 | F14 | Découverte automatique des PC (zeroconf) | Basse | ⏸ v2.0 |
+| F15 | Menu déroulant en haut (paramètres, options, accent, forme des cartes) | Haute | 🔄 |
+| F16 | Cartes modulables : placement et taille libres au pixel près (glisser, coin de redimensionnement), masquer, sauvegarde | Haute | 🔄 |
+| F17 | Cartes interactives : clic pour agrandir et voir plus de détails | Haute | 🔄 |
 
 ## 7. Contraintes et exigences
 
@@ -109,6 +112,7 @@ historique long terme des mesures, alertes par notification.
 | **v0.3 — Musique** | Widget lecteur via l'API média Windows | ✅ validé |
 | **v0.4 — Application** | `.exe` fonctionnel (droits admin, DLL embarquée) | ✅ validé (admin OK) |
 | **v1.0 — Un PC, finitions** | Identité visuelle finale, stabilité, documentation | ✅ validé |
+| **v1.1 — Personnalisation** | Menu déroulant, cartes modulables, cartes cliquables avec détails | 🔄 code écrit, à tester |
 | **v2.0 — Deux PC** (version de développement, quand le 2e PC sera là) | Lien réseau entre fixe et portable, token, pare-feu | ⏸ |
 
 ## 9. Journal d'avancement
@@ -126,6 +130,7 @@ historique long terme des mesures, alertes par notification.
 | 16/12/2026 | v0.4 validée : le .exe se lance sans erreur, droits administrateur OK (correctif logs uvicorn en mode `--windowed`) | Démarrer v1.0 (identité visuelle, stabilité, documentation) |
 | 16/12/2026 | v1.0 : thème « nature » (vert #4ade80), bannière de connexion perdue, retry météo, erreur de port explicite, échappement HTML, README et architecture à jour | Valider visuellement dans le .exe |
 | 16/12/2026 | v1.0 validée : l'application se lance proprement avec le thème nature | v2.0 (deux PC) quand le 2e PC sera disponible |
+| 16/12/2026 | v1.1 écrite : menu du haut, disposition modulable (glisser, taille, masquer), cartes agrandissables avec détails, préférences dans `prefs.json` | Tester dans le .exe |
 
 ## 10. Risques
 

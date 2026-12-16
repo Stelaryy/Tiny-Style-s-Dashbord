@@ -7,24 +7,60 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div id="status" hidden>Connexion perdue…</div>
+  <header id="topbar">
+    <button id="menu-btn" aria-expanded="false" aria-controls="menu">☰ Menu</button>
+    <span class="brand"><span class="live-dot"></span>Tiny-Style's</span>
+    <div id="status" hidden>Connexion perdue…</div>
+  </header>
+
+  <nav id="menu" aria-label="Paramètres">
+    <section>
+      <h3>Disposition</h3>
+      <label class="row"><input type="checkbox" id="edit-toggle"> Mode édition (glisser = déplacer, coin = redimensionner)</label>
+      <label class="row"><input type="checkbox" id="snap-toggle"> Aimanter à une grille de 10 px</label>
+      <button id="reset-layout" class="btn">Réinitialiser la disposition</button>
+    </section>
+    <section>
+      <h3>Cartes affichées</h3>
+      <div id="card-toggles"></div>
+    </section>
+    <section>
+      <h3>Apparence</h3>
+      <label class="row">Couleur d'accent <input type="color" id="accent-input" value="#4ade80"></label>
+      <div id="swatches"></div>
+      <label class="row">Forme des cartes
+        <select id="shape-select">
+          <option value="leaf">Feuille</option>
+          <option value="round">Arrondie</option>
+          <option value="square">Carrée</option>
+        </select>
+      </label>
+      <label class="row"><input type="checkbox" id="anim-toggle" checked> Animations</label>
+    </section>
+  </nav>
+
+  <div id="backdrop"></div>
+
   <main id="dashboard">
     <section class="card" id="clock">
       <div class="big" id="time">--:--:--</div>
       <div class="muted" id="date"></div>
+      <div class="detail" id="clock-detail"></div>
     </section>
 
     <section class="card" id="weather">
       <h2>Météo</h2>
       <div id="weather-body" class="muted">Chargement…</div>
+      <div class="detail" id="weather-detail"></div>
     </section>
 
     <section class="card" id="cpu-ram">
       <h2>CPU / RAM</h2>
       <div class="metric"><span>CPU</span><b id="cpu-val">--</b></div>
-      <canvas id="cpu-chart" width="300" height="80"></canvas>
+      <canvas id="cpu-chart"></canvas>
       <div class="metric"><span>RAM</span><b id="ram-val">--</b></div>
       <div class="bar"><div id="ram-bar"></div></div>
+      <div class="detail" id="cpu-ram-detail"></div>
     </section>
 
     <section class="card" id="sensors-card">
@@ -33,6 +69,7 @@
       <div class="metric"><span>Température GPU</span><b id="gpu-temp">--</b></div>
       <div id="fans"></div>
       <div class="muted" id="sensors-note"></div>
+      <div class="detail" id="sensors-detail"></div>
     </section>
 
     <section class="card" id="media-card">
@@ -49,19 +86,23 @@
         <button data-action="play_pause" id="play-btn" title="Lecture / pause">▶</button>
         <button data-action="next" title="Suivant">⏭</button>
       </div>
+      <div class="detail" id="media-detail"></div>
     </section>
 
     <section class="card" id="storage">
       <h2>Stockage</h2>
       <div id="disks"></div>
+      <div class="detail" id="storage-detail"></div>
     </section>
 
     <section class="card" id="battery-card" hidden>
       <h2>Batterie</h2>
       <div class="metric"><span id="battery-state"></span><b id="battery-val">--</b></div>
       <div class="bar"><div id="battery-bar"></div></div>
+      <div class="detail" id="battery-detail"></div>
     </section>
   </main>
   <script src="app.js"></script>
+  <script src="layout.js"></script>
 </body>
 </html>

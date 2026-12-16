@@ -75,6 +75,8 @@ def _read() -> dict:
         "available": True,
         "cpu_temp": _pick_temp(cpu_temps),
         "gpu_temp": _pick_temp(gpu_temps),
+        "cpu_temps": [{"name": n, "value": v} for n, v in cpu_temps],
+        "gpu_temps": [{"name": n, "value": v} for n, v in gpu_temps],
         "fans": fans,
     }
 

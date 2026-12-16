@@ -18,17 +18,18 @@
 
 body {
   margin: 0;
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
+  padding-top: 44px;
   background: radial-gradient(circle at 15% 0%, #16301f 0%, var(--bg) 55%);
   color: var(--text);
   font-family: var(--font);
 }
 
 #dashboard {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 16px;
-  padding: 16px;
+  position: fixed;
+  inset: 60px 16px 16px;
+  overflow: hidden;
 }
 
 .card {
@@ -50,9 +51,7 @@ h2 {
 .muted { color: var(--muted); }
 
 #status {
-  position: fixed;
-  top: 8px;
-  right: 12px;
+  margin-left: auto;
   padding: 4px 12px;
   border-radius: 999px;
   background: var(--danger);
@@ -85,7 +84,7 @@ h2 {
 .bar > div.warn { background: var(--warn); }
 .bar > div.danger { background: var(--danger); }
 
-canvas { width: 100%; height: 80px; }
+canvas { width: 100%; height: 80px; display: block; }
 
 .weather-main { font-size: 2.2rem; }
 
@@ -106,3 +105,184 @@ canvas { width: 100%; height: 80px; }
   cursor: pointer;
 }
 .controls button:hover { background: var(--accent); color: var(--bg); }
+
+/* ---- Barre du haut et menu déroulant ---- */
+#topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 14px;
+  background: rgba(11, 21, 16, 0.85);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--card-border);
+  z-index: 40;
+}
+
+.brand { font-family: var(--font-display); letter-spacing: 0.04em; }
+
+.live-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 2s infinite;
+}
+
+#menu-btn, .btn, select, input[type="color"] {
+  background: var(--track);
+  color: var(--text);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font: inherit;
+  cursor: pointer;
+}
+#menu-btn:hover, .btn:hover { border-color: var(--accent); }
+input[type="color"] { padding: 0; width: 36px; height: 28px; }
+
+#menu {
+  position: fixed;
+  top: 44px;
+  left: 0;
+  right: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+  padding: 18px 20px;
+  background: rgba(15, 28, 20, 0.97);
+  border-bottom: 1px solid var(--card-border);
+  transform: translateY(-130%);
+  transition: transform 0.3s ease;
+  z-index: 35;
+}
+#menu.open { transform: none; }
+#menu h3 { margin: 0 0 10px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); }
+#menu .row { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+#card-toggles { display: grid; gap: 6px; }
+#swatches { display: flex; gap: 8px; margin: 8px 0; }
+.swatch { width: 24px; height: 24px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; }
+.swatch:hover { border-color: var(--text); }
+
+/* ---- Cartes modulables ---- */
+.card {
+  position: absolute;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+  animation: rise 0.5s ease backwards;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+.card:hover { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35); }
+
+.hidden-pref { display: none; }
+
+/* Contenu adaptatif : tailles proportionnelles à la carte (container queries) */
+.card { container-type: size; }
+.card > :not(h2):not(.card-tools):not(.resize-handle):not(.card-close):not(.detail) {
+  font-size: clamp(0.7rem, min(4.2cqw, 8cqh), 1.4rem);
+}
+.card h2 { font-size: clamp(0.6rem, min(3.4cqw, 7cqh), 1.1rem); margin-bottom: 2cqh; }
+.card .big { font-size: clamp(1.5rem, min(15cqw, 30cqh), 8rem); }
+.card .weather-main { font-size: clamp(1.2rem, min(10cqw, 18cqh), 4.5rem); }
+.card canvas { height: clamp(36px, 28cqh, 400px); }
+.card .bar { height: clamp(5px, 2.4cqh, 14px); }
+.card .media img { width: clamp(40px, min(26cqw, 38cqh), 220px); height: clamp(40px, min(26cqw, 38cqh), 220px); }
+.card .controls button {
+  width: clamp(28px, min(10cqw, 14cqh), 64px);
+  height: clamp(28px, min(10cqw, 14cqh), 64px);
+  font-size: clamp(0.7rem, min(4cqw, 6cqh), 1.6rem);
+}
+
+.resize-handle {
+  display: none;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 22px;
+  height: 22px;
+  cursor: nwse-resize;
+  background: linear-gradient(135deg, transparent 50%, var(--accent) 50%);
+}
+body.editing .resize-handle { display: block; }
+
+.card-tools, .card-close { display: none; position: absolute; top: 8px; right: 10px; gap: 6px; }
+.card-tools button, .card-close {
+  background: var(--track);
+  color: var(--text);
+  border: 1px solid var(--card-border);
+  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+}
+.card-tools button:hover, .card-close:hover { background: var(--accent); color: var(--bg); }
+body.editing .card-tools { display: flex; }
+body.editing .card {
+  cursor: move;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  outline: 1px dashed var(--accent);
+  outline-offset: -4px;
+}
+body.editing .card:hover { transform: none; }
+.card.dragging { opacity: 0.8; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5); }
+
+/* ---- Carte agrandie ---- */
+#backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+  z-index: 30;
+}
+#backdrop.show { opacity: 1; pointer-events: auto; }
+
+.card.expanded {
+  overflow: auto;
+  position: fixed;
+  inset: 64px 8vw 4vh !important;
+  width: auto !important;
+  height: auto !important;
+  z-index: 31 !important;
+  cursor: default;
+  animation: pop 0.25s ease;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+.card.expanded:hover { transform: none; }
+.card.expanded .card-close { display: block; }
+.card.expanded canvas { height: 160px; }
+
+.detail { display: none; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--card-border); }
+.card.expanded .detail { display: block; }
+
+.kv { display: flex; justify-content: space-between; padding: 5px 0; }
+.kv span { color: var(--muted); }
+.cores { display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 8px; margin: 10px 0; }
+.core small { color: var(--muted); font-size: 0.7rem; }
+.forecast { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px; margin-top: 10px; }
+.forecast div { text-align: center; padding: 8px; background: var(--track); border-radius: 10px; }
+
+body.expanded-open { overflow: hidden; }
+.expanded .media img { width: 140px; height: 140px; }
+.expanded .big { font-size: 5rem; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes pop { from { opacity: 0; transform: scale(0.94); } }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+body.no-anim *, body.no-anim *::before, body.no-anim *::after { transition: none !important; animation: none !important; }
+
+/* ---- Formes des cartes ---- */
+body[data-shape="round"] { --radius: 18px; }
+body[data-shape="square"] { --radius: 4px; }

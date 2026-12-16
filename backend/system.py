@@ -6,6 +6,7 @@ from .sensors import read_sensors
 
 # Premier appel : amorce la mesure du CPU pour que les suivants soient non bloquants.
 psutil.cpu_percent(None)
+psutil.cpu_percent(None, percpu=True)
 
 
 def _disks() -> list[dict]:
@@ -22,6 +23,8 @@ def _disks() -> list[dict]:
                 "name": part.mountpoint,
                 "total": usage.total,
                 "used": usage.used,
+                "free": usage.free,
+                "fstype": part.fstype,
                 "percent": usage.percent,
             }
         )
@@ -32,15 +35,37 @@ def _battery() -> dict | None:
     battery = psutil.sensors_battery()
     if battery is None:
         return None
-    return {"percent": battery.percent, "plugged": battery.power_plugged}
+    # secsleft est négatif quand la durée est inconnue ou illimitée.
+    secs = battery.secsleft if battery.secsleft >= 0 else None
+    return {"percent": battery.percent, "plugged": battery.power_plugged, "secsleft": secs}
+
+
+def _cpu() -> dict:
+    freq = psutil.cpu_freq()
+    return {
+        "percent": psutil.cpu_percent(None),
+        "cores": psutil.cpu_percent(None, percpu=True),
+        "logical": psutil.cpu_count(logical=True),
+        "physical": psutil.cpu_count(logical=False),
+        "freq_mhz": round(freq.current) if freq else None,
+    }
+
+
+def _ram() -> dict:
+    ram, swap = psutil.virtual_memory(), psutil.swap_memory()
+    return {
+        "percent": ram.percent,
+        "used": ram.used,
+        "total": ram.total,
+        "swap": {"percent": swap.percent, "used": swap.used, "total": swap.total},
+    }
 
 
 def snapshot() -> dict:
-    ram = psutil.virtual_memory()
     return {
         "host": platform.node(),
-        "cpu": {"percent": psutil.cpu_percent(None)},
-        "ram": {"percent": ram.percent, "used": ram.used, "total": ram.total},
+        "cpu": _cpu(),
+        "ram": _ram(),
         "disks": _disks(),
         "battery": _battery(),
         "sensors": read_sensors(),
