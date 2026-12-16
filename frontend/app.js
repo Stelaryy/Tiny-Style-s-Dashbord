@@ -1,4 +1,5 @@
 const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const fmtPct = (v) => (v == null ? "--" : `${Math.round(v)} %`);
 const fmtGo = (b) => `${(b / 1024 ** 3).toFixed(0)} Go`;
 
@@ -19,22 +20,21 @@ setInterval(tickClock, 1000);
 
 async function loadWeather() {
   const body = $("weather-body");
+  let delay = 10 * 60 * 1000;
   try {
     const w = await (await fetch("/api/weather")).json();
-    if (!w.available) {
-      body.textContent = "Météo indisponible";
-      return;
-    }
+    if (!w.available) throw new Error("indisponible");
     body.innerHTML = `
       <div class="weather-main">${w.icon} ${Math.round(w.temperature)}°C</div>
-      <div>${w.label} — ${w.city}</div>
+      <div>${esc(w.label)} — ${esc(w.city)}</div>
       <div class="muted">Ressenti ${Math.round(w.feels_like)}°C · Vent ${Math.round(w.wind)} km/h</div>`;
   } catch {
     body.textContent = "Météo indisponible";
+    delay = 60 * 1000; // nouvel essai rapide en cas d'échec
   }
+  setTimeout(loadWeather, delay);
 }
 loadWeather();
-setInterval(loadWeather, 10 * 60 * 1000);
 
 const history = [];
 function drawCpu() {
@@ -59,7 +59,7 @@ function renderSensors(sn) {
   $("cpu-temp").textContent = fmtTemp(sn?.cpu_temp);
   $("gpu-temp").textContent = fmtTemp(sn?.gpu_temp);
   $("fans").innerHTML = (sn?.fans ?? [])
-    .map((f) => `<div class="metric"><span>${f.name}</span><b>${f.rpm} tr/min</b></div>`)
+    .map((f) => `<div class="metric"><span>${esc(f.name)}</span><b>${f.rpm} tr/min</b></div>`)
     .join("");
   $("sensors-note").textContent = sn?.cpu_temp != null
     ? ""
@@ -110,7 +110,7 @@ function render(s) {
   $("disks").innerHTML = "";
   for (const d of s.disks ?? []) {
     const row = document.createElement("div");
-    row.innerHTML = `<div class="metric"><span>${d.name}</span><b>${fmtGo(d.used)} / ${fmtGo(d.total)}</b></div>
+    row.innerHTML = `<div class="metric"><span>${esc(d.name)}</span><b>${fmtGo(d.used)} / ${fmtGo(d.total)}</b></div>
       <div class="bar"><div></div></div>`;
     level(row.querySelector(".bar > div"), d.percent);
     $("disks").appendChild(row);
@@ -130,7 +130,11 @@ function render(s) {
 // Reconnexion automatique si l'agent redémarre.
 function connect() {
   const ws = new WebSocket(`ws://${location.host}/ws`);
+  ws.onopen = () => ($("status").hidden = true);
   ws.onmessage = (e) => render(JSON.parse(e.data));
-  ws.onclose = () => setTimeout(connect, 2000);
+  ws.onclose = () => {
+    $("status").hidden = false;
+    setTimeout(connect, 2000);
+  };
 }
 connect();

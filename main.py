@@ -1,4 +1,5 @@
 """Point d'entrée de Tiny-Style's Dashboard."""
+import ctypes
 import threading
 import time
 import webbrowser
@@ -7,6 +8,11 @@ import uvicorn
 
 from backend.config import load_config
 from backend.server import create_app
+
+
+def _fatal(message: str) -> None:
+    # En .exe --windowed il n'y a pas de console : on affiche une boîte de dialogue.
+    ctypes.windll.user32.MessageBoxW(0, message, "Tiny-Style's Dashboard", 0x10)
 
 
 def main() -> None:
@@ -21,6 +27,9 @@ def main() -> None:
     thread = threading.Thread(target=server.run, daemon=True)
     thread.start()
     while not server.started:
+        if not thread.is_alive():
+            _fatal(f"Impossible de démarrer le serveur sur le port {port} (déjà utilisé ?).")
+            return
         time.sleep(0.05)
 
     try:

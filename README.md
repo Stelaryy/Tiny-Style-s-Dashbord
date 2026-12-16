@@ -10,6 +10,32 @@ copy config.example.toml config.toml
 python main.py
 ```
 
+## Prérequis capteurs (températures, ventilateurs)
+
+- Lancer l'application en **administrateur**.
+- Installer le pilote **PawnIO** (`winget install namazso.PawnIO`), requis par LibreHardwareMonitor.
+- Les DLL de [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases) (`LibreHardwareMonitorLib.dll` et dépendances) vont dans `libs/` (non versionnées).
+
+Sans ces prérequis, le reste du dashboard fonctionne et la carte « Capteurs » indique qu'elle est indisponible.
+
+## Configuration
+
+`config.toml` : port du serveur local, ville de la météo, fréquence de rafraîchissement. Le thème se change via les variables en haut de `frontend/style.css`.
+
+## Générer le .exe
+
+```bash
+scripts\build.bat
+```
+
+Produit `dist/TinyStylesDashboard.exe` (droits administrateur demandés au lancement) et `dist/config.toml`.
+
+## Tests
+
+```bash
+python -m pytest
+```
+
 ## Structure
 
 ```

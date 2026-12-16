@@ -1,21 +1,25 @@
-/* Thème : modifier ces variables pour changer l'identité visuelle. */
+/* Thème "nature" : modifier ces variables pour changer l'identité visuelle. */
 :root {
-  --bg: #0f1117;
-  --card: #1a1d27;
-  --text: #e8eaf0;
-  --muted: #8a90a2;
-  --accent: #6c8cff;
-  --warn: #ff9f43;
-  --danger: #ff5c5c;
-  --radius: 14px;
+  --bg: #0b1510;
+  --card: #14231a;
+  --card-border: rgba(74, 222, 128, 0.14);
+  --track: #20362a;
+  --text: #e6efe3;
+  --muted: #86a08f;
+  --accent: #4ade80;
+  --warn: #e9c46a;
+  --danger: #e76f51;
+  --radius: 24px 8px 24px 8px;
   --font: "Segoe UI", system-ui, sans-serif;
+  --font-display: Georgia, "Times New Roman", serif;
 }
 
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  background: var(--bg);
+  min-height: 100vh;
+  background: radial-gradient(circle at 15% 0%, #16301f 0%, var(--bg) 55%);
   color: var(--text);
   font-family: var(--font);
 }
@@ -29,20 +33,33 @@ body {
 
 .card {
   background: var(--card);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius);
   padding: 18px;
 }
 
 h2 {
   margin: 0 0 12px;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--muted);
+  letter-spacing: 0.12em;
+  color: var(--accent);
 }
 
-.big { font-size: 3rem; font-weight: 600; }
+.big { font-family: var(--font-display); font-size: 3.2rem; font-weight: 400; }
 .muted { color: var(--muted); }
+
+#status {
+  position: fixed;
+  top: 8px;
+  right: 12px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 0.8rem;
+}
+#status[hidden] { display: none; }
 
 .metric {
   display: flex;
@@ -52,7 +69,7 @@ h2 {
 
 .bar {
   height: 8px;
-  background: #2a2e3d;
+  background: var(--track);
   border-radius: 4px;
   overflow: hidden;
   margin-bottom: 10px;
@@ -79,7 +96,7 @@ canvas { width: 100%; height: 80px; }
 
 .controls { display: flex; justify-content: center; gap: 12px; margin-top: 14px; }
 .controls button {
-  background: #2a2e3d;
+  background: var(--track);
   color: var(--text);
   border: 0;
   border-radius: 50%;
@@ -88,4 +105,4 @@ canvas { width: 100%; height: 80px; }
   font-size: 1rem;
   cursor: pointer;
 }
-.controls button:hover { background: var(--accent); }
+.controls button:hover { background: var(--accent); color: var(--bg); }
