@@ -46,6 +46,8 @@ def create_app(config: dict | None = None) -> FastAPI:
             prefs.save(data)
         except ValueError as exc:
             raise HTTPException(413, str(exc))
+        except OSError as exc:
+            raise HTTPException(500, f"Écriture impossible : {exc}")
         return {"ok": True}
 
     @app.get("/api/media")
@@ -75,8 +77,8 @@ def create_app(config: dict | None = None) -> FastAPI:
                 snapshot["media"] = await media.current()
                 await ws.send_json(snapshot)
                 await asyncio.sleep(interval)
-        except WebSocketDisconnect:
-            pass
+        except (WebSocketDisconnect, RuntimeError):
+            pass  # client parti ; RuntimeError = envoi sur une connexion déjà fermée
 
     app.mount("/", StaticFiles(directory=ROOT / "frontend", html=True), name="frontend")
     return app

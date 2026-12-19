@@ -20,7 +20,7 @@ Sans ces prérequis, le reste du dashboard fonctionne et la carte « Capteurs »
 
 ## Configuration
 
-`config.toml` : port du serveur local, ville de la météo, fréquence de rafraîchissement. Le thème se change via les variables en haut de `frontend/style.css`.
+`config.toml` : port du serveur local, ville de la météo (ou `latitude` / `longitude` pour un lieu exact), fréquence de rafraîchissement. Le lieu de la météo, la disposition des cartes, l'apparence, les alarmes et les fuseaux de l'horloge se règlent depuis le menu et sont enregistrés dans `prefs.json` (à côté de l'exe). Le thème se change via les variables en haut de `frontend/style.css`.
 
 ## Générer le .exe
 
@@ -44,7 +44,7 @@ Tiny-Styles-Dashboard/
 ├── Cahier-des-charge.md   # suivi du projet
 ├── config.example.toml    # modèle de configuration
 ├── backend/               # agent Python (sensors, media, ...)
-├── frontend/              # index.html, style.css, app.js, assets/
+├── frontend/              # index.html, style.css, app.js (données), clock.js (horloge), layout.js (menu, disposition)
 ├── libs/                  # DLL tierces (LibreHardwareMonitor)
 ├── tests/                 # tests pytest
 ├── docs/architecture.md

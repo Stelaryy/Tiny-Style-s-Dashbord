@@ -3,6 +3,8 @@ __pycache__/
 .venv/
 .pytest_cache/
 config.toml
+prefs.json
+prefs.tmp
 build/
 dist/
 *.spec

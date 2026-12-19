@@ -82,7 +82,15 @@ def _read() -> dict:
 
 
 def _unavailable(reason: str | None) -> dict:
-    return {"available": False, "reason": reason, "cpu_temp": None, "gpu_temp": None, "fans": []}
+    return {
+        "available": False,
+        "reason": reason,
+        "cpu_temp": None,
+        "gpu_temp": None,
+        "cpu_temps": [],
+        "gpu_temps": [],
+        "fans": [],
+    }
 
 
 def read_sensors() -> dict:

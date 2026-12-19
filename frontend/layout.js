@@ -116,8 +116,6 @@ function setGeometry(card) {
   Object.assign(card.style, { left: `${p.x}px`, top: `${p.y}px`, width: `${p.w}px`, height: `${p.h}px` });
 }
 
-function updateCanvasHeight() {}
-
 function applyLayout() {
   if (placeMissing()) savePrefs();
   cards.forEach((card, i) => {
@@ -125,7 +123,6 @@ function applyLayout() {
     card.style.setProperty("--i", i);
     setGeometry(card);
   });
-  updateCanvasHeight();
   document.querySelectorAll("#card-toggles input").forEach((input) => {
     input.checked = !prefs.hidden.includes(input.dataset.id);
   });
@@ -282,7 +279,7 @@ dashboard.addEventListener("pointerdown", (e) => {
     ...p,
   };
   card.setPointerCapture(e.pointerId);
-  card.style.zIndex = ++zTop;
+  card.style.zIndex = Math.min(++zTop, 25); // reste sous le fond (30) de la carte agrandie
   card.classList.add("dragging");
   e.preventDefault();
 });
@@ -310,7 +307,6 @@ function endAction() {
   if (!action) return;
   action.card.classList.remove("dragging");
   action = null;
-  updateCanvasHeight();
   window.drawCpu?.();
   savePrefs();
 }
@@ -370,7 +366,14 @@ const ready = () => {
 fetch("/api/prefs")
   .then((r) => r.json())
   .then((saved) => {
-    prefs = { ...prefs, ...saved, pos: saved.pos ?? {} };
+    // Ignore les valeurs invalides d'un prefs.json modifié à la main.
+    if (!Array.isArray(saved.hidden)) delete saved.hidden;
+    if (!/^#[0-9a-f]{6}$/i.test(saved.accent)) delete saved.accent;
+    if (!["leaf", "round", "square"].includes(saved.shape)) delete saved.shape;
+    if (!Number.isFinite(saved.weather?.lat) || !Number.isFinite(saved.weather?.lon)) delete saved.weather;
+    const pos = Object.fromEntries(Object.entries(saved.pos ?? {}).filter(([, p]) =>
+      [p?.x, p?.y, p?.w, p?.h].every(Number.isFinite)));
+    prefs = { ...prefs, ...saved, pos };
   })
   .catch(() => {})
   .finally(ready);

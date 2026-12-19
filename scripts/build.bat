@@ -7,4 +7,5 @@ python -m PyInstaller --noconfirm --onefile --windowed --uac-admin ^
   --add-data "frontend;frontend" --add-data "libs;libs" ^
   --collect-submodules winrt --collect-all webview ^
   main.py
-copy /y config.example.toml dist\config.toml
+REM Ne pas écraser un config.toml déjà personnalisé.
+if not exist dist\config.toml copy /y config.example.toml dist\config.toml

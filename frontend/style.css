@@ -228,7 +228,6 @@ body.editing .resize-handle { display: block; }
 body.editing .card-tools { display: flex; }
 body.editing .card {
   cursor: move;
-  overflow: hidden;
   touch-action: none;
   user-select: none;
   outline: 1px dashed var(--accent);
@@ -275,7 +274,8 @@ body.editing .card:hover { transform: none; }
 .forecast { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px; margin-top: 10px; }
 .forecast div { text-align: center; padding: 8px; background: var(--track); border-radius: 10px; }
 
-body.expanded-open { overflow: hidden; }
+.expanded .media img { width: 140px; height: 140px; }
+.expanded .big { font-size: 5rem; }
 
 /* Météo : prévision de la semaine dans la carte (masquée si la carte est trop petite) */
 .week-mini { margin-top: 1.5cqh; }
@@ -313,8 +313,6 @@ body.expanded-open { overflow: hidden; }
   gap: 16px; background: rgba(0, 0, 0, 0.8); font-size: 1.6rem;
 }
 .ring-icon { font-size: 4rem; animation: pulse 0.8s infinite; }
-.expanded .media img { width: 140px; height: 140px; }
-.expanded .big { font-size: 5rem; }
 
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 @keyframes pop { from { opacity: 0; transform: scale(0.94); } }

@@ -177,4 +177,7 @@ class WeatherService:
             ],
         }
         self._cache[key] = (time.time(), result)
+        if len(self._cache) > 32:  # évite une croissance sans fin si on change souvent de lieu
+            oldest = min(self._cache, key=lambda k: self._cache[k][0])
+            del self._cache[oldest]
         return result

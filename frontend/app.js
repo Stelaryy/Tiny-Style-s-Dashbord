@@ -13,10 +13,11 @@ function level(bar, percent) {
   bar.className = percent >= 90 ? "danger" : percent >= 75 ? "warn" : "";
 }
 
-// L'horloge est gérée par clock.js.
+// Les détails de la carte horloge sont gérés par clock.js.
 
 let weatherTimer = null;
-const dayName = (iso, style = "short") => new Date(`${iso}T12:00`).toLocaleDateString("fr-FR", { weekday: style });
+let weatherRequest = 0;
+const dayName = (iso) => new Date(`${iso}T12:00`).toLocaleDateString("fr-FR", { weekday: "short" });
 const hhmm = (iso) => (iso ? iso.slice(11, 16) : "--");
 const COMPASS = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"];
 const compass = (deg) => (deg == null ? "" : COMPASS[Math.round(deg / 45) % 8]);
@@ -24,11 +25,13 @@ const compass = (deg) => (deg == null ? "" : COMPASS[Math.round(deg / 45) % 8]);
 // loc = {name, lat, lon} ou null pour le lieu d'après config.toml.
 async function loadWeather(loc) {
   clearTimeout(weatherTimer);
+  const request = ++weatherRequest; // ignore les réponses d'un lieu précédent
   const body = $("weather-body");
   let delay = 10 * 60 * 1000;
   try {
     const q = loc ? `?lat=${loc.lat}&lon=${loc.lon}&name=${encodeURIComponent(loc.name ?? "")}` : "";
     const w = await (await fetch(`/api/weather${q}`)).json();
+    if (request !== weatherRequest) return;
     lastWeather = w;
     if (!w.available) throw new Error("indisponible");
     const week = w.daily.map((d, i) => `<div class="wk"><span>${i ? esc(dayName(d.date)) : "Auj."}</span>`
@@ -40,6 +43,7 @@ async function loadWeather(loc) {
       <div class="week-mini">${week.join("")}</div>`;
     if (window.expandedId === "weather") renderDetail();
   } catch {
+    if (request !== weatherRequest) return;
     body.textContent = "Météo indisponible";
     delay = 60 * 1000; // nouvel essai rapide en cas d'échec
   }
@@ -99,7 +103,7 @@ function renderMedia(m) {
   $("media-title").textContent = m.title || "Titre inconnu";
   $("media-artist").textContent = m.artist || "";
   $("play-btn").textContent = m.playing ? "⏸" : "▶";
-  const track = `${m.title}|${m.artist}`;
+  const track = `${m.title}|${m.artist}|${m.has_cover}`; // has_cover peut arriver après le titre
   if (track !== lastTrack) {
     lastTrack = track;
     cover.hidden = !m.has_cover;
@@ -148,13 +152,6 @@ function render(s) {
   }
 
   if (window.expandedId) renderDetail();
-}
-
-function isoWeek(d) {
-  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
-  t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
-  const start = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
-  return Math.ceil(((t - start) / 864e5 + 1) / 7);
 }
 
 const DETAILS = {
@@ -216,7 +213,7 @@ const DETAILS = {
   },
 };
 
-// Contenu détaillé de la carte agrandie (le seul rendu tant qu'aucune carte n'est ouverte).
+// Remplit le bloc .detail de la carte agrandie (rien n'est rendu tant qu'aucune carte n'est ouverte).
 function renderDetail() {
   const id = window.expandedId;
   const el = id && $(id)?.querySelector(".detail");
@@ -227,7 +224,6 @@ window.refreshDetail = () => {
   renderDetail();
   drawCpu();
 };
-window.addEventListener("resize", drawCpu);
 
 // Reconnexion automatique si l'agent redémarre.
 function connect() {

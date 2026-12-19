@@ -1,9 +1,16 @@
 // Horloge complète : heure locale, horloges mondiales, alarmes, minuteur, chronomètre.
-const CLOCK_DEFAULTS = { h12: false, seconds: true, world: ["America/New_York", "Asia/Tokyo"], alarms: [] };
+const clockDefaults = () => ({ h12: false, seconds: true, world: ["America/New_York", "Asia/Tokyo"], alarms: [] });
 const DAY_LABELS = ["D", "L", "M", "M", "J", "V", "S"];
 const pad = (n) => String(n).padStart(2, "0");
 
-let ck = { ...CLOCK_DEFAULTS };
+function isoWeek(d) {
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
+  const start = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+  return Math.ceil(((t - start) / 864e5 + 1) / 7);
+}
+
+let ck = clockDefaults();
 let tab = "world";
 let lastFace = "";
 let ctx = null;
@@ -19,6 +26,7 @@ const timer = { total: 300, end: 0, left: 300, running: false };
 const sw = { start: 0, acc: 0, running: false, laps: [] };
 let ringing = null;
 let ringTimer = null;
+let ringStop = null;
 
 // ---- Fuseaux horaires ----
 const validTz = (tz) => {
@@ -73,7 +81,7 @@ document.addEventListener("pointerdown", () => {
     ctx ??= new AudioContext();
     ctx.resume();
   } catch { /* pas d'audio disponible */ }
-}, { once: false });
+});
 
 function beep() {
   if (!ctx) return;
@@ -97,11 +105,12 @@ function ring(title) {
   ringing = box;
   beep();
   ringTimer = setInterval(beep, 1000);
-  setTimeout(stopRing, 60000);
+  ringStop = setTimeout(stopRing, 60000);
 }
 
 function stopRing() {
   clearInterval(ringTimer);
+  clearTimeout(ringStop);
   ringing?.remove();
   ringing = null;
 }
@@ -289,7 +298,7 @@ const ACTIONS = {
 function onAction(e) {
   const el = e.target.closest("[data-act]");
   const act = el && ACTIONS[el.dataset.act];
-  if (act && (e.type === "click" || el.type === "checkbox")) act(el);
+  if (act) act(el);
 }
 $("clock").addEventListener("click", onAction);
 
@@ -309,7 +318,7 @@ window.refreshDetail = () => {
 };
 
 window.initClock = () => {
-  ck = { ...CLOCK_DEFAULTS, ...(getPrefs().clock ?? {}) };
+  ck = { ...clockDefaults(), ...(getPrefs().clock ?? {}) };
   $("clock-h12").checked = ck.h12;
   $("clock-seconds").checked = ck.seconds;
   lastFace = "";
