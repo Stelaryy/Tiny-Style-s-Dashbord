@@ -6,6 +6,9 @@ port = 8080
 
 [weather]
 city = "Paris"
+# Optionnel : coordonnées exactes (prioritaires sur le nom de la ville)
+# latitude = 48.8566
+# longitude = 2.3522
 cache_minutes = 10
 
 [refresh]

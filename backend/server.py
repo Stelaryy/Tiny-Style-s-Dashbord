@@ -1,6 +1,6 @@
 import asyncio
 
-from fastapi import Body, FastAPI, HTTPException, Response, WebSocket, WebSocketDisconnect
+from fastapi import Body, FastAPI, HTTPException, Query, Response, WebSocket, WebSocketDisconnect
 from fastapi.concurrency import run_in_threadpool
 from fastapi.staticfiles import StaticFiles
 
@@ -12,7 +12,12 @@ from .weather import WeatherService
 def create_app(config: dict | None = None) -> FastAPI:
     config = config or load_config()
     app = FastAPI(title="Tiny-Style's Dashboard")
-    weather = WeatherService(config["weather"]["city"], config["weather"]["cache_minutes"])
+    weather = WeatherService(
+        config["weather"]["city"],
+        config["weather"]["cache_minutes"],
+        config["weather"].get("latitude"),
+        config["weather"].get("longitude"),
+    )
     interval = config["refresh"]["system_seconds"]
 
     @app.get("/api/system")
@@ -20,8 +25,16 @@ def create_app(config: dict | None = None) -> FastAPI:
         return system.snapshot()
 
     @app.get("/api/weather")
-    def get_weather():
-        return weather.current()
+    def get_weather(
+        lat: float | None = Query(None, ge=-90, le=90),
+        lon: float | None = Query(None, ge=-180, le=180),
+        name: str | None = Query(None, max_length=80),
+    ):
+        return weather.current(lat, lon, name)
+
+    @app.get("/api/geocode")
+    def geocode(q: str = Query(..., min_length=2, max_length=80)):
+        return weather.search(q)
 
     @app.get("/api/prefs")
     def get_prefs():

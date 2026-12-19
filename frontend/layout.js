@@ -15,7 +15,7 @@ const LABELS = {
 // Taille initiale [largeur, hauteur] ; ensuite tout est modifiable à la main.
 const DEFAULT_SIZE = {
   clock: [300, 190],
-  weather: [300, 220],
+  weather: [300, 340],
   "cpu-ram": [616, 270],
   "sensors-card": [300, 240],
   "media-card": [300, 240],
@@ -34,6 +34,7 @@ let saveTimer = null;
 let zTop = 1;
 
 window.expandedId = null;
+window.getPrefs = () => prefs; // savePrefs est déjà global (déclaration de fonction)
 
 // ---- Préférences (stockées côté serveur dans prefs.json) ----
 function savePrefs() {
@@ -186,6 +187,44 @@ byId("snap-toggle").addEventListener("change", (e) => {
   prefs.snap = e.target.checked;
   savePrefs();
 });
+// ---- Lieu de la météo ----
+function setWeatherPlace(place) {
+  if (place) prefs.weather = place;
+  else delete prefs.weather;
+  byId("weather-results").textContent = "";
+  window.loadWeather(prefs.weather ?? null);
+  savePrefs();
+}
+
+async function searchCity() {
+  const q = byId("weather-q").value.trim();
+  const box = byId("weather-results");
+  if (q.length < 2) return;
+  box.textContent = "Recherche…";
+  try {
+    const list = await (await fetch(`/api/geocode?q=${encodeURIComponent(q)}`)).json();
+    box.textContent = list.length ? "" : "Aucun résultat";
+    list.forEach((p) => {
+      const b = document.createElement("button");
+      b.className = "btn";
+      b.textContent = [p.name, p.region, p.country].filter(Boolean).join(", ");
+      b.addEventListener("click", () => setWeatherPlace({ name: p.name, lat: p.latitude, lon: p.longitude }));
+      box.appendChild(b);
+    });
+  } catch {
+    box.textContent = "Recherche impossible";
+  }
+}
+byId("weather-search").addEventListener("click", searchCity);
+byId("weather-q").addEventListener("keydown", (e) => e.key === "Enter" && searchCity());
+byId("weather-coords").addEventListener("click", () => {
+  const lat = parseFloat(byId("weather-lat").value);
+  const lon = parseFloat(byId("weather-lon").value);
+  if (!(lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180)) return;
+  setWeatherPlace({ name: byId("weather-q").value.trim() || `${lat.toFixed(2)}, ${lon.toFixed(2)}`, lat, lon });
+});
+byId("weather-reset").addEventListener("click", () => setWeatherPlace(null));
+
 byId("reset-layout").addEventListener("click", () => {
   prefs.pos = {};
   prefs.hidden = [];
@@ -324,6 +363,8 @@ dashboard.style.visibility = "hidden";
 const ready = () => {
   applyLayout();
   applyAppearance();
+  window.initClock();
+  window.loadWeather(prefs.weather ?? null);
   dashboard.style.visibility = "";
 };
 fetch("/api/prefs")

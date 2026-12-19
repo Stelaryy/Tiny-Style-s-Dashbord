@@ -13,36 +13,39 @@ function level(bar, percent) {
   bar.className = percent >= 90 ? "danger" : percent >= 75 ? "warn" : "";
 }
 
-function tickClock() {
-  const now = new Date();
-  $("time").textContent = now.toLocaleTimeString("fr-FR");
-  $("date").textContent = now.toLocaleDateString("fr-FR", {
-    weekday: "long", day: "numeric", month: "long", year: "numeric",
-  });
-  if (window.expandedId === "clock") renderDetail();
-}
-tickClock();
-setInterval(tickClock, 1000);
+// L'horloge est gérée par clock.js.
 
-async function loadWeather() {
+let weatherTimer = null;
+const dayName = (iso, style = "short") => new Date(`${iso}T12:00`).toLocaleDateString("fr-FR", { weekday: style });
+const hhmm = (iso) => (iso ? iso.slice(11, 16) : "--");
+const COMPASS = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"];
+const compass = (deg) => (deg == null ? "" : COMPASS[Math.round(deg / 45) % 8]);
+
+// loc = {name, lat, lon} ou null pour le lieu d'après config.toml.
+async function loadWeather(loc) {
+  clearTimeout(weatherTimer);
   const body = $("weather-body");
   let delay = 10 * 60 * 1000;
   try {
-    const w = await (await fetch("/api/weather")).json();
+    const q = loc ? `?lat=${loc.lat}&lon=${loc.lon}&name=${encodeURIComponent(loc.name ?? "")}` : "";
+    const w = await (await fetch(`/api/weather${q}`)).json();
     lastWeather = w;
     if (!w.available) throw new Error("indisponible");
+    const week = w.daily.map((d, i) => `<div class="wk"><span>${i ? esc(dayName(d.date)) : "Auj."}</span>`
+      + `<span>${d.icon}</span><span><b>${Math.round(d.max)}°</b> <small class="muted">${Math.round(d.min)}°</small></span></div>`);
     body.innerHTML = `
       <div class="weather-main">${w.icon} ${Math.round(w.temperature)}°C</div>
       <div>${esc(w.label)} — ${esc(w.city)}</div>
-      <div class="muted">Ressenti ${Math.round(w.feels_like)}°C · Vent ${Math.round(w.wind)} km/h</div>`;
+      <div class="muted">Ressenti ${Math.round(w.feels_like)}°C · Vent ${Math.round(w.wind)} km/h</div>
+      <div class="week-mini">${week.join("")}</div>`;
     if (window.expandedId === "weather") renderDetail();
   } catch {
     body.textContent = "Météo indisponible";
     delay = 60 * 1000; // nouvel essai rapide en cas d'échec
   }
-  setTimeout(loadWeather, delay);
+  weatherTimer = setTimeout(() => loadWeather(loc), delay);
 }
-loadWeather();
+window.loadWeather = loadWeather;
 
 const history = [];
 function drawCpu() {
@@ -155,23 +158,27 @@ function isoWeek(d) {
 }
 
 const DETAILS = {
-  clock: (s) => {
-    const now = new Date();
-    const doy = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 864e5);
-    return kv("Semaine", isoWeek(now)) + kv("Jour de l'année", doy)
-      + kv("Fuseau horaire", Intl.DateTimeFormat().resolvedOptions().timeZone)
-      + kv("Hôte", s?.host ?? "--");
-  },
   weather: () => {
     const w = lastWeather;
     if (!w?.available) return '<div class="muted">Aucune donnée</div>';
-    const days = (w.daily ?? []).map((d) => {
-      const day = new Date(d.date).toLocaleDateString("fr-FR", { weekday: "short" });
-      return `<div><div class="muted">${esc(day)}</div><div>${d.icon}</div>`
-        + `<b>${Math.round(d.max)}°</b> <span class="muted">${Math.round(d.min)}°</span></div>`;
-    });
-    return kv("Humidité", `${w.humidity} %`) + kv("Précipitations", `${w.precipitation} mm`)
-      + `<div class="forecast">${days.join("")}</div>`;
+    const today = w.daily[0];
+    const hours = (w.hourly ?? []).filter((_, i) => i % 2 === 0).map((h) =>
+      `<div><div class="muted">${esc(hhmm(h.time))}</div><div>${h.icon}</div><b>${Math.round(h.temp)}°</b>`
+      + `<div class="muted">${h.rain ?? 0} %</div></div>`);
+    const days = w.daily.map((d, i) =>
+      `<div><div class="muted">${i ? esc(dayName(d.date)) : "Auj."}</div><div>${d.icon}</div>`
+      + `<b>${Math.round(d.max)}°</b> <span class="muted">${Math.round(d.min)}°</span>`
+      + `<div class="muted">${d.rain ?? 0} % · ${d.rain_sum ?? 0} mm</div></div>`);
+    return kv("Lieu", `${w.city}${w.country ? `, ${w.country}` : ""}`)
+      + kv("Coordonnées", `${w.latitude.toFixed(2)}, ${w.longitude.toFixed(2)}`)
+      + kv("Humidité", `${w.humidity} %`) + kv("Précipitations", `${w.precipitation} mm`)
+      + kv("Vent", `${Math.round(w.wind)} km/h ${compass(w.wind_dir)}`)
+      + kv("Pression", w.pressure == null ? "--" : `${Math.round(w.pressure)} hPa`)
+      + kv("Nuages", w.clouds == null ? "--" : `${w.clouds} %`)
+      + kv("Indice UV (max)", today.uv ?? "--")
+      + kv("Lever / coucher du soleil", `${hhmm(today.sunrise)} / ${hhmm(today.sunset)}`)
+      + `<h2>Prochaines heures</h2><div class="forecast hours">${hours.join("")}</div>`
+      + `<h2>7 jours</h2><div class="forecast">${days.join("")}</div>`;
   },
   "cpu-ram": (s) => {
     const c = s?.cpu;
