@@ -1,6 +1,8 @@
 @echo off
 REM Génère dist\TinyStylesDashboard.exe (demande les droits administrateur au lancement).
 cd /d "%~dp0.."
+REM Regénère frontend\tailwind.css si Node est installé (le fichier généré est aussi versionné).
+where npm >nul 2>nul && (call npm install --no-audit --no-fund && call npm run build:css)
 python -m pip install pyinstaller
 python -m PyInstaller --noconfirm --onefile --windowed --uac-admin ^
   --name TinyStylesDashboard ^

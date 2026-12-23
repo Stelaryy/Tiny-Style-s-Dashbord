@@ -91,6 +91,7 @@ historique long terme des mesures, alertes par notification.
 | F17 | Cartes interactives : clic pour agrandir et voir plus de détails | Haute | ✅ |
 | F18 | Météo refondue : lieu par ville ou latitude/longitude, prévisions heure par heure et sur 7 jours | Haute | ✅ |
 | F19 | Horloge complète : fuseaux mondiaux, 12/24 h, alarmes, minuteur, chronomètre | Haute | ✅ |
+| F20 | Style "liquid glass" (Tailwind) : cartes en verre dépoli, flou réglable, fond d'écran au choix, couleurs adaptées au fond | Haute | ✅ |
 
 ## 7. Contraintes et exigences
 
@@ -116,6 +117,7 @@ historique long terme des mesures, alertes par notification.
 | **v1.0 — Un PC, finitions** | Identité visuelle finale, stabilité, documentation | ✅ validé |
 | **v1.1 — Personnalisation** | Menu déroulant, cartes modulables, cartes cliquables avec détails | ✅ |
 | **v1.2 — Météo et horloge** | Refonte de la météo (lieu, semaine) et horloge complète | ✅ |
+| **v1.3 — Style liquid glass** | Refonte visuelle (Tailwind, verre dépoli), fond d'écran personnalisable | ✅ |
 | **v2.0 — Deux PC** (version de développement, quand le 2e PC sera là) | Lien réseau entre fixe et portable, token, pare-feu | ⏸ |
 
 ## 9. Journal d'avancement
@@ -136,6 +138,7 @@ historique long terme des mesures, alertes par notification.
 | 16/12/2026 | v1.1 écrite : menu du haut, disposition modulable (glisser, taille, masquer), cartes agrandissables avec détails, préférences dans `prefs.json` | Tester dans le .exe |
 | 19/12/2026 | v1.1 validée : placement et taille libres, contenu adaptatif, zone fixe sans défilement | Démarrer v1.2 (météo et horloge) |
 | 19/12/2026 | v1.2 validée : météo par ville ou coordonnées avec prévisions sur 7 jours, horloge complète (fuseaux, alarmes, minuteur, chronomètre) | v2.0 (deux PC) quand le 2e PC sera disponible |
+| 23/12/2026 | v1.3 validée : style liquid glass (Tailwind), flou et voile réglables, fond d'écran au choix avec couleurs de cartes et d'écriture adaptées | v2.0 (deux PC) quand le 2e PC sera disponible |
 
 ## 10. Risques
 

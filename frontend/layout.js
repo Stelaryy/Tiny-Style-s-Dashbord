@@ -26,9 +26,9 @@ const COL_W = 300;
 const GAP = 16;
 const MIN_W = 180;
 const MIN_H = 110;
-const SWATCHES = ["#4ade80", "#a3e635", "#2dd4bf", "#fbbf24", "#fb923c", "#f472b6"];
+const SWATCHES = ["#0a84ff", "#5e5ce6", "#bf5af2", "#ff375f", "#ff9f0a", "#30d158"];
 
-let prefs = { pos: {}, hidden: [], accent: "#4ade80", shape: "leaf", animations: true, snap: false };
+let prefs = { pos: {}, hidden: [], accent: "#0a84ff", shape: "round", blur: 24, tint: 35, auto: true, animations: true, snap: false };
 let editing = false;
 let saveTimer = null;
 let zTop = 1;
@@ -48,18 +48,24 @@ function savePrefs() {
   }, 400);
 }
 
-function hexToRgba(hex, alpha) {
-  const n = parseInt(hex.slice(1), 16);
-  return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
-}
-
 function applyAppearance() {
   const root = document.documentElement;
   root.style.setProperty("--accent", prefs.accent);
-  root.style.setProperty("--card-border", hexToRgba(prefs.accent, 0.14));
+  root.style.setProperty("--blur", `${prefs.blur}px`);
+  root.style.setProperty("--tint", prefs.tint / 100);
+  // Voile teinté par la couleur moyenne du fond ; fond clair : verre clair et écriture foncée.
+  const tone = prefs.auto && prefs.wallpaper ? prefs.tone : null;
+  const [r, g, b] = tone?.rgb ?? [0, 0, 0];
+  const k = tone?.light ? (c) => c + (255 - c) * 0.75 : (c) => c * 0.35;
+  root.style.setProperty("--tint-rgb", [r, g, b].map((c) => Math.round(tone ? k(c) : 0)).join(", "));
+  document.body.classList.toggle("light-ui", Boolean(tone?.light));
+  byId("auto-toggle").checked = prefs.auto;
+  byId("wallpaper").style.backgroundImage = prefs.wallpaper ? `url(/api/wallpaper?v=${prefs.wallpaper})` : "";
   document.body.dataset.shape = prefs.shape;
   document.body.classList.toggle("no-anim", !prefs.animations);
   byId("accent-input").value = prefs.accent;
+  byId("blur-range").value = prefs.blur;
+  byId("tint-range").value = prefs.tint;
   byId("shape-select").value = prefs.shape;
   byId("anim-toggle").checked = prefs.animations;
   byId("snap-toggle").checked = prefs.snap;
@@ -172,6 +178,61 @@ byId("accent-input").addEventListener("input", (e) => {
 });
 byId("shape-select").addEventListener("change", (e) => {
   prefs.shape = e.target.value;
+  applyAppearance();
+  savePrefs();
+});
+byId("blur-range").addEventListener("input", (e) => {
+  prefs.blur = Number(e.target.value);
+  applyAppearance();
+  savePrefs();
+});
+byId("tint-range").addEventListener("input", (e) => {
+  prefs.tint = Number(e.target.value);
+  applyAppearance();
+  savePrefs();
+});
+// Couleur moyenne et luminosité de l'image (0 à 1).
+async function analyze(blob) {
+  const bmp = await createImageBitmap(blob, { resizeWidth: 32, resizeHeight: 32 });
+  const ctx = new OffscreenCanvas(32, 32).getContext("2d");
+  ctx.drawImage(bmp, 0, 0);
+  const px = ctx.getImageData(0, 0, 32, 32).data;
+  const sum = [0, 0, 0];
+  for (let i = 0; i < px.length; i += 4) for (let c = 0; c < 3; c++) sum[c] += px[i + c];
+  const rgb = sum.map((s) => Math.round(s / (px.length / 4)));
+  const lum = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255;
+  return { rgb, light: lum > 0.55, lum };
+}
+byId("auto-toggle").addEventListener("change", (e) => {
+  prefs.auto = e.target.checked;
+  applyAppearance();
+  savePrefs();
+});
+byId("wallpaper-pick").addEventListener("click", () => byId("wallpaper-file").click());
+byId("wallpaper-file").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  const msg = byId("wallpaper-msg");
+  const res = await fetch("/api/wallpaper", { method: "PUT", body: file }).catch(() => null);
+  if (res?.ok) {
+    prefs.wallpaper = Date.now();
+    const tone = await analyze(file).catch(() => null);
+    if (tone) {
+      prefs.tone = { rgb: tone.rgb, light: tone.light };
+      prefs.tint = tone.light ? 40 : Math.round(20 + 50 * tone.lum);
+    }
+    msg.textContent = "";
+    applyAppearance();
+    savePrefs();
+  } else {
+    msg.textContent = res ? (await res.json().catch(() => ({}))).detail ?? "Envoi impossible" : "Serveur injoignable";
+  }
+});
+byId("wallpaper-reset").addEventListener("click", async () => {
+  await fetch("/api/wallpaper", { method: "DELETE" }).catch(() => {});
+  delete prefs.wallpaper;
+  delete prefs.tone;
   applyAppearance();
   savePrefs();
 });
@@ -356,7 +417,16 @@ window.addEventListener("resize", () => {
 
 // ---- Démarrage : on attend les préférences pour ne pas écraser prefs.json par les valeurs par défaut ----
 dashboard.style.visibility = "hidden";
-const ready = () => {
+const ready = async () => {
+  // Fond d'écran déjà en place mais jamais analysé (ancienne version).
+  if (prefs.wallpaper && !prefs.tone) {
+    const blob = await fetch("/api/wallpaper").then((r) => r.blob()).catch(() => null);
+    const tone = blob && await analyze(blob).catch(() => null);
+    if (tone) {
+      prefs.tone = { rgb: tone.rgb, light: tone.light };
+      savePrefs();
+    }
+  }
   applyLayout();
   applyAppearance();
   window.initClock();
@@ -370,6 +440,12 @@ fetch("/api/prefs")
     if (!Array.isArray(saved.hidden)) delete saved.hidden;
     if (!/^#[0-9a-f]{6}$/i.test(saved.accent)) delete saved.accent;
     if (!["leaf", "round", "square"].includes(saved.shape)) delete saved.shape;
+    if (!(saved.blur >= 0 && saved.blur <= 50)) delete saved.blur;
+    if (!(saved.tint >= 0 && saved.tint <= 80)) delete saved.tint;
+    if (!Number.isFinite(saved.wallpaper)) delete saved.wallpaper;
+    const rgb = saved.tone?.rgb;
+    if (!(Array.isArray(rgb) && rgb.length === 3 && rgb.every((c) => c >= 0 && c <= 255))) delete saved.tone;
+    if (typeof saved.auto !== "boolean") delete saved.auto;
     if (!Number.isFinite(saved.weather?.lat) || !Number.isFinite(saved.weather?.lon)) delete saved.weather;
     const pos = Object.fromEntries(Object.entries(saved.pos ?? {}).filter(([, p]) =>
       [p?.x, p?.y, p?.w, p?.h].every(Number.isFinite)));

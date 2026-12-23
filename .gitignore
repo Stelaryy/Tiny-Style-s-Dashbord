@@ -9,3 +9,5 @@ build/
 dist/
 *.spec
 libs/*.dll
+node_modules/
+wallpaper.*

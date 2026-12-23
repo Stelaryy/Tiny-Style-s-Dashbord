@@ -4,16 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tiny-Style's Dashboard</title>
+  <link rel="stylesheet" href="tailwind.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header id="topbar">
+  <div id="wallpaper"></div>
+  <header id="topbar" class="glass rounded-none border-x-0 border-t-0">
     <button id="menu-btn" aria-expanded="false" aria-controls="menu">☰ Menu</button>
     <span class="brand"><span class="live-dot"></span>Tiny-Style's</span>
     <div id="status" hidden>Connexion perdue…</div>
   </header>
 
-  <nav id="menu" aria-label="Paramètres">
+  <nav id="menu" class="glass rounded-none border-x-0 border-t-0" aria-label="Paramètres">
     <section>
       <h3>Disposition</h3>
       <label class="row"><input type="checkbox" id="edit-toggle"> Mode édition (glisser = déplacer, coin = redimensionner)</label>
@@ -45,16 +47,28 @@
     </section>
     <section>
       <h3>Apparence</h3>
-      <label class="row">Couleur d'accent <input type="color" id="accent-input" value="#4ade80"></label>
+      <label class="row">Couleur d'accent <input type="color" id="accent-input" value="#0a84ff"></label>
       <div id="swatches"></div>
       <label class="row">Forme des cartes
         <select id="shape-select">
-          <option value="leaf">Feuille</option>
           <option value="round">Arrondie</option>
+          <option value="leaf">Feuille</option>
           <option value="square">Carrée</option>
         </select>
       </label>
+      <label class="row">Flou du verre <input type="range" id="blur-range" min="0" max="50" step="1"></label>
+      <label class="row">Voile sombre <input type="range" id="tint-range" min="0" max="80" step="1"></label>
       <label class="row"><input type="checkbox" id="anim-toggle" checked> Animations</label>
+    </section>
+    <section>
+      <h3>Fond d'écran</h3>
+      <div class="row">
+        <button id="wallpaper-pick" class="btn">Choisir une image</button>
+        <input type="file" id="wallpaper-file" accept="image/png,image/jpeg,image/webp" class="sr-only" tabindex="-1">
+        <button id="wallpaper-reset" class="btn">Retirer</button>
+      </div>
+      <div id="wallpaper-msg" class="muted"></div>
+      <label class="row"><input type="checkbox" id="auto-toggle" checked> Adapter les couleurs au fond d'écran</label>
     </section>
   </nav>
 

@@ -1,10 +1,11 @@
 import asyncio
 
-from fastapi import Body, FastAPI, HTTPException, Query, Response, WebSocket, WebSocketDisconnect
+from fastapi import Body, FastAPI, HTTPException, Query, Request, Response, WebSocket, WebSocketDisconnect
 from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import media, prefs, system
+from . import media, prefs, system, wallpaper
 from .config import ROOT, load_config
 from .weather import WeatherService
 
@@ -48,6 +49,31 @@ def create_app(config: dict | None = None) -> FastAPI:
             raise HTTPException(413, str(exc))
         except OSError as exc:
             raise HTTPException(500, f"Écriture impossible : {exc}")
+        return {"ok": True}
+
+    @app.get("/api/wallpaper")
+    def get_wallpaper():
+        path = wallpaper.find()
+        if path is None:
+            raise HTTPException(404)
+        return FileResponse(path, media_type=wallpaper.media_type(path), headers={"Cache-Control": "no-store"})
+
+    @app.put("/api/wallpaper")
+    async def put_wallpaper(request: Request):
+        # Corps brut (pas de multipart) ; on refuse tôt si l'en-tête annonce trop gros.
+        if int(request.headers.get("content-length") or 0) > wallpaper.MAX_BYTES:
+            raise HTTPException(413, "Image trop volumineuse (10 Mo maximum)")
+        try:
+            wallpaper.save(await request.body())
+        except ValueError as exc:
+            raise HTTPException(415, str(exc))
+        except OSError as exc:
+            raise HTTPException(500, f"Écriture impossible : {exc}")
+        return {"ok": True}
+
+    @app.delete("/api/wallpaper")
+    def delete_wallpaper():
+        wallpaper.clear()
         return {"ok": True}
 
     @app.get("/api/media")
